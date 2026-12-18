@@ -512,11 +512,12 @@ pub fn[I : Input] skip(n : Int32) -> Parser[I, Unit] {
 /// Succeed only when the input is exhausted.
 pub fn[I : Input] eof() -> Parser[I, Unit] {
   fn(input) {
-    if Input::input_len(input) == 0 {
-      Ok((), input)
-    } else if Input::input_is_partial(input) {
-      // In partial mode trailing data may still arrive, so require a feed.
+    if Input::input_is_partial(input) {
+      // An empty buffer on a growing stream is not proof that the stream ended:
+      // more units may still arrive, so ask for a feed before committing.
       Incomplete(1)
+    } else if Input::input_len(input) == 0 {
+      Ok((), input)
     } else {
       Err(
         ParseError::new(
