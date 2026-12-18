@@ -28,3 +28,53 @@ pub fn framed_record() -> @mom.Parser[BytesView, (Int32, BytesView)] {
 pub fn streaming_parser() -> @mom.Parser[@mom.PartialView[BytesView], BytesView] {
   @mom.map(@mom.take(4), fn(view) { view.inner() })
 }
+
+///|
+/// Drive a streaming parser over a chunk list, printing each outcome.
+///
+/// This mirrors the README's `drive` snippet, which shows the three
+/// `StreamResult` cases.
+pub fn drive(
+  parser : @mom.Parser[@mom.PartialView[BytesView], BytesView],
+  chunks : Array[BytesView],
+  empty : BytesView,
+) -> Array[String] {
+  let stream : @mom.StreamParser[BytesView, BytesView] = @mom.StreamParser::new(
+    parser, empty,
+  )
+  let log : Array[String] = []
+  let mut i = 0
+  let mut settled = false
+  while i < chunks.length() && !settled {
+    match stream.feed(Some(chunks[i])) {
+      @mom.Done(value) => {
+        log.push("done:" + value.to_owned().length().to_string())
+        settled = true
+      }
+      @mom.Need(needed) => {
+        log.push("need:" + needed.to_string())
+        i = i + 1
+      }
+      @mom.Failed(err) => {
+        log.push("failed:" + Show::to_string(err))
+        settled = true
+      }
+    }
+  }
+  // Declaring the stream over turns a still-hungry parser into a failure.
+  if !settled {
+    match stream.feed(None, complete=true) {
+      @mom.Done(value) =>
+        log.push("done:" + value.to_owned().length().to_string())
+      @mom.Need(needed) => log.push("need:" + needed.to_string())
+      @mom.Failed(err) => log.push("failed:" + Show::to_string(err))
+    }
+  }
+  log
+}
+
+///|
+/// A four-byte reader used as the streaming subject in the demo.
+pub fn four_bytes() -> @mom.Parser[@mom.PartialView[BytesView], BytesView] {
+  @mom.map(@mom.take(4), fn(view) { view.inner() })
+}

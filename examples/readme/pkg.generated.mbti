@@ -6,6 +6,10 @@ import {
 }
 
 // Values
+pub fn drive((@mom.PartialView[BytesView]) -> @mom.IResult[@mom.PartialView[BytesView], BytesView], Array[BytesView], BytesView) -> Array[String]
+
+pub fn four_bytes() -> (@mom.PartialView[BytesView]) -> @mom.IResult[@mom.PartialView[BytesView], BytesView]
+
 pub fn framed_record() -> (BytesView) -> @mom.IResult[BytesView, (Int32, BytesView)]
 
 pub fn streaming_parser() -> (@mom.PartialView[BytesView]) -> @mom.IResult[@mom.PartialView[BytesView], BytesView]

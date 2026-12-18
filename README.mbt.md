@@ -127,12 +127,35 @@ Streaming parsers are written as `Parser[PartialView[I], O]`; because
 unchanged.
 
 ```moonbit nocheck
-let parser : @mom.Parser[@mom.PartialView[BytesView], Unit] = ...
-let stream = @mom.StreamParser::new(parser, empty_view)
-match stream.feed(Some(chunk)) {
-  @mom.Done(value) => ... // finished
-  @mom.Need(n) => ...     // needs at least n more units
-  @mom.Failed(err) => ... // failed for good
+///|
+fn drive(
+  parser : @mom.Parser[@mom.PartialView[BytesView], BytesView],
+  chunks : Array[BytesView],
+  empty : BytesView,
+) -> Unit {
+  let stream : @mom.StreamParser[BytesView, BytesView] = @mom.StreamParser::new(
+    parser, empty,
+  )
+  let mut i = 0
+  let mut settled = false
+  while i < chunks.length() && !settled {
+    match stream.feed(Some(chunks[i])) {
+      @mom.Done(_value) => settled = true // finished
+      @mom.Need(_needed) => i = i + 1 // want more units, try the next chunk
+      @mom.Failed(err) => {
+        println(Show::to_string(err)) // gave up for good
+        settled = true
+      }
+    }
+  }
+  // Declaring the stream over turns a still-hungry parser into a failure.
+  if !settled {
+    match stream.feed(None, complete=true) {
+      @mom.Done(_value) => ()
+      @mom.Need(_needed) => ()
+      @mom.Failed(err) => println(Show::to_string(err))
+    }
+  }
 }
 ```
 

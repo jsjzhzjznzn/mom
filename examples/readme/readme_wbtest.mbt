@@ -69,3 +69,32 @@ test "streaming_parser asks for more input when short" {
     _ => abort("expected the parse to finish")
   }
 }
+
+///|
+test "drive reports each need before finishing" {
+  let log = drive(
+    four_bytes(),
+    [b"ab".exact_view(), b"cd".exact_view()],
+    b"".exact_view(),
+  )
+  assert_eq(log.length(), 2)
+  assert_true(log[0].starts_with("need:"))
+  assert_eq(log[1], "done:4")
+}
+
+///|
+test "drive fails when a chunk carries the wrong bytes" {
+  let log = drive(four_bytes(), [b"ab".exact_view()], b"".exact_view())
+  // The buffer is short and the stream ends, so the failure is reported once
+  // the stream is declared complete.
+  assert_eq(log.length(), 2)
+  assert_true(log[0].starts_with("need:"))
+  assert_true(log[1].starts_with("failed:"))
+}
+
+///|
+test "drive reports a Done on the first chunk when it already suffices" {
+  let log = drive(four_bytes(), [b"wxyz".exact_view()], b"".exact_view())
+  assert_eq(log.length(), 1)
+  assert_eq(log[0], "done:4")
+}
