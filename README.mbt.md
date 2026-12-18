@@ -8,29 +8,23 @@ incremental streams, so protocol decoders, file-format readers and small DSLs
 share one vocabulary.
 
 ```moonbit nocheck
-// Parsers are plain functions, so combinators just take and return them.
 ///|
-let word : @mom.Parser[StringView, StringView] = @mom.take_while1(
-  is_letter, "expected a word",
-)
-
-// Sequencing keeps the left value and enforces end of input.
+fn word_parser() -> @mom.Parser[StringView, StringView] {
+  // Any run of letters, with nothing trailing.
+  @mom.terminated(
+    @mom.take_while1(
+      fn(code) { code >= 0x61 && code <= 0x7a },
+      "expected a word",
+    ),
+    @mom.eof(),
+  )
+}
 
 ///|
-let line : @mom.Parser[StringView, StringView] = @mom.terminated(
-  word,
-  @mom.eof(),
-)
-```
-
-```moonbit nocheck
-// Binary framing: a u16 little-endian length followed by that many bytes,
-// decoded into a record.
-///|
-let record : @mom.Parser[BytesView, (Int32, BytesView)] = @mom.pair(
-  @mom.u8(),
-  @mom.length_data(@mom.le_u16()),
-)
+fn framed_record() -> @mom.Parser[BytesView, (Int32, BytesView)] {
+  // A kind byte followed by a u16 little-endian length and that many bytes.
+  @mom.pair(@mom.u8(), @mom.length_data(@mom.le_u16()))
+}
 ```
 
 ## Design
@@ -148,6 +142,9 @@ parsers report their own precise error rather than asking for more input.
 `run_stream(parser, initial, chunks)` drives this over a chunk array.
 
 ## Examples
+
+The snippets above live in `examples/readme` as compilable code with tests, so
+the documentation cannot drift from the API.
 
 * `examples/protocol` — a framed binary wire protocol (magic, version, flags,
   request id, then `ping` / `text` / `metric` bodies), with encoders so tests
