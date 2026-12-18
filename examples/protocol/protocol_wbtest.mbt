@@ -98,3 +98,53 @@ test "truncated text body reports a length error" {
     _ => abort("expected a length error")
   }
 }
+
+///|
+test "metric frame round-trips through the encoder" {
+  let wire = encode_metric(11U, 2.5, "cpu")
+  match frame()(wire.exact_view()) {
+    @mom.Ok(message, rest) => {
+      assert_eq(message.request_id, 11U)
+      assert_eq(rest.length(), 0)
+      match message.kind {
+        Metric(value, label) => {
+          assert_eq(value, 2.5)
+          assert_eq(label, "cpu")
+        }
+        _ => abort("expected a metric body")
+      }
+    }
+    @mom.Err(err) => abort(Show::to_string(err))
+    @mom.Incomplete(needed) =>
+      abort("unexpected incomplete " + needed.to_string())
+  }
+}
+
+///|
+test "metric frames carry negative values" {
+  let wire = encode_metric(12U, 0.0 - 1.25, "temp")
+  match frame()(wire.exact_view()) {
+    @mom.Ok(message, _) =>
+      match message.kind {
+        Metric(value, label) => {
+          assert_eq(value, 0.0 - 1.25)
+          assert_eq(label, "temp")
+        }
+        _ => abort("expected a metric body")
+      }
+    _ => abort("expected a message")
+  }
+}
+
+///|
+test "metric frames preserve zero" {
+  let wire = encode_metric(13U, 0.0, "idle")
+  match frame()(wire.exact_view()) {
+    @mom.Ok(message, _) =>
+      match message.kind {
+        Metric(value, _) => assert_eq(value, 0.0)
+        _ => abort("expected a metric body")
+      }
+    _ => abort("expected a message")
+  }
+}

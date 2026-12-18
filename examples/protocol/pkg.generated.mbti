@@ -13,9 +13,13 @@ pub fn body() -> (BytesView) -> @mom.IResult[BytesView, MessageKind]
 
 pub fn decode_ascii(BytesView) -> String
 
+pub fn encode_metric(UInt32, Double, String) -> Bytes
+
 pub fn encode_ping(UInt32) -> Bytes
 
 pub fn encode_text(UInt32, String) -> Bytes
+
+pub fn f64_to_f32_bits(Double) -> UInt32
 
 pub fn frame() -> (BytesView) -> @mom.IResult[BytesView, Message]
 

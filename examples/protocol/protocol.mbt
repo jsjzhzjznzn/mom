@@ -158,12 +158,8 @@ pub fn frame() -> @mom.Parser[BytesView, Message] {
 }
 
 ///|
-/// Encode a text message as wire bytes.
-///
-/// Having an encoder makes the example self-contained: tests and demos can
-/// build inputs without hand-written hex fixtures.
-pub fn encode_text(request_id : UInt32, body : String) -> Bytes {
-  let out : Array[Byte] = []
+/// Write the common frame prefix: magic, version, flags and request id.
+fn write_header(out : Array[Byte], request_id : UInt32) -> Unit {
   for ch in MAGIC.to_array() {
     out.push(ch.to_int().to_byte())
   }
@@ -175,31 +171,91 @@ pub fn encode_text(request_id : UInt32, body : String) -> Bytes {
   out.push((request_id >> 8).land(0xFFU).reinterpret_as_int().to_byte())
   out.push((request_id >> 16).land(0xFFU).reinterpret_as_int().to_byte())
   out.push((request_id >> 24).land(0xFFU).reinterpret_as_int().to_byte())
-  // kind: text
-  out.push((0x02 : Int32).to_byte())
-  // little-endian payload length
-  let len = body.to_array().length()
+}
+
+///|
+/// Append an ASCII payload behind its little-endian u16 length.
+fn write_ascii_payload(out : Array[Byte], text : String) -> Unit {
+  let len = text.to_array().length()
   out.push(len.land(0xFF).to_byte())
   out.push((len >> 8).land(0xFF).to_byte())
-  for ch in body.to_array() {
+  for ch in text.to_array() {
     out.push(ch.to_int().to_byte())
   }
+}
+
+///|
+/// Encode a text message as wire bytes.
+///
+/// Having encoders makes the example self-contained: tests and demos build
+/// inputs from structured values instead of hand-written hex fixtures.
+pub fn encode_text(request_id : UInt32, body : String) -> Bytes {
+  let out : Array[Byte] = []
+  write_header(out, request_id)
+  out.push((0x02 : Int32).to_byte()) // kind: text
+  write_ascii_payload(out, body)
   Bytes::from_array(out)
 }
 
 ///|
-/// Encode a ping message.
+/// Encode a ping message (no payload).
 pub fn encode_ping(request_id : UInt32) -> Bytes {
   let out : Array[Byte] = []
-  for ch in MAGIC.to_array() {
-    out.push(ch.to_int().to_byte())
-  }
-  out.push((1 : Int32).to_byte())
-  out.push((0 : Int32).to_byte())
-  out.push(request_id.land(0xFFU).reinterpret_as_int().to_byte())
-  out.push((request_id >> 8).land(0xFFU).reinterpret_as_int().to_byte())
-  out.push((request_id >> 16).land(0xFFU).reinterpret_as_int().to_byte())
-  out.push((request_id >> 24).land(0xFFU).reinterpret_as_int().to_byte())
-  out.push((0x01 : Int32).to_byte())
+  write_header(out, request_id)
+  out.push((0x01 : Int32).to_byte()) // kind: ping
   Bytes::from_array(out)
+}
+
+///|
+/// Encode a metric message: a big-endian f32 value and a u16-prefixed label.
+pub fn encode_metric(
+  request_id : UInt32,
+  value : Double,
+  label : String,
+) -> Bytes {
+  let out : Array[Byte] = []
+  write_header(out, request_id)
+  out.push((0x03 : Int32).to_byte()) // kind: metric
+  // Big-endian binary32 of `value`, written byte by byte.
+  let bits = f64_to_f32_bits(value)
+  let mut shift = 24
+  while shift >= 0 {
+    out.push((bits >> shift).land(0xFFU).reinterpret_as_int().to_byte())
+    shift = shift - 8
+  }
+  write_ascii_payload(out, label)
+  Bytes::from_array(out)
+}
+
+///|
+/// Round a `Double` to the nearest IEEE-754 binary32 bit pattern.
+///
+/// Because `moon`'s f32 readers widen to `Double`, an encoder needs the inverse
+/// conversion to build test fixtures. The rounding is done with a plain
+/// multiply and `to_int`, which is adequate for the example's magnitudes.
+pub fn f64_to_f32_bits(value : Double) -> UInt32 {
+  if value == 0.0 {
+    // Preserve the sign of zero.
+    return if 1.0 / value < 0.0 { 0x80000000U } else { 0U }
+  }
+  let sign : UInt32 = if value < 0.0 { 0x80000000U } else { 0U }
+  let magnitude = if value < 0.0 { 0.0 - value } else { value }
+  // Normalise into [1, 2) while tracking the exponent.
+  let mut exponent = 0
+  let mut mantissa = magnitude
+  while mantissa >= 2.0 {
+    mantissa = mantissa / 2.0
+    exponent = exponent + 1
+  }
+  while mantissa < 1.0 {
+    mantissa = mantissa * 2.0
+    exponent = exponent - 1
+  }
+  // 23 explicit mantissa bits, rounded to nearest.
+  let fraction = (mantissa - 1.0) * 8388608.0
+  let rounded = (fraction + 0.5).to_int()
+  let biased = exponent + 127
+  sign.lor(
+    (biased.reinterpret_as_uint() << 23).lor(rounded.reinterpret_as_uint()),
+  )
 }
