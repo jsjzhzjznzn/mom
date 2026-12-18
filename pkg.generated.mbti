@@ -1,0 +1,92 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "jsjzhzjznzn/mom"
+
+import {
+  "moonbitlang/core/debug",
+}
+
+// Values
+pub fn[I : Input] any_unit() -> (I) -> IResult[I, Int32]
+
+pub fn[I, O] fail(ErrorKind, Int32, String) -> IResult[I, O]
+
+pub fn[I, O] ignore((I) -> IResult[I, O]) -> (I) -> IResult[I, Unit]
+
+pub fn[I : Input] one_of(Array[Int32], String) -> (I) -> IResult[I, Int32]
+
+pub fn[I : Input] rest() -> (I) -> IResult[I, I]
+
+pub fn[I : Input] satisfy((Int32) -> Bool, String) -> (I) -> IResult[I, Int32]
+
+pub fn[I, O] succeed(O, I) -> IResult[I, O]
+
+pub fn[I : Input] tag(I) -> (I) -> IResult[I, Unit]
+
+pub fn[I : Input] tag_value(I) -> (I) -> IResult[I, I]
+
+pub fn[I : Input] take(Int32) -> (I) -> IResult[I, I]
+
+pub fn[I : Input] take_until(I) -> (I) -> IResult[I, I]
+
+pub fn[I : Input] take_while((Int32) -> Bool) -> (I) -> IResult[I, I]
+
+pub fn[I : Input] take_while1((Int32) -> Bool, String) -> (I) -> IResult[I, I]
+
+pub fn[I : Input] unit(Int32, String) -> (I) -> IResult[I, Int32]
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) enum ErrorKind {
+  Tag
+  Take
+  TakeWhile
+  Satisfy
+  OneOf
+  Many1
+  Count
+  SeparatedList
+  Length
+  Verify
+  Eof
+  Custom(String)
+}
+pub fn ErrorKind::name(Self) -> String
+
+#derive(Eq, @debug.Debug)
+pub(all) enum IResult[I, O] {
+  Ok(O, I)
+  Err(ParseError)
+  Incomplete(Int32)
+}
+pub fn[I, O] IResult::into_result(Self[I, O]) -> Result[O, String]
+pub fn[I, O] IResult::is_err(Self[I, O]) -> Bool
+pub fn[I, O] IResult::is_incomplete(Self[I, O]) -> Bool
+pub fn[I, O] IResult::is_ok(Self[I, O]) -> Bool
+pub fn[I, O] IResult::unwrap(Self[I, O]) -> O
+
+#derive(Eq, @debug.Debug)
+pub struct ParseError {
+  kind : ErrorKind
+  position : Int32
+  message : String
+}
+pub fn ParseError::new(ErrorKind, Int32, String) -> Self
+pub impl Show for ParseError
+
+// Type aliases
+pub type Parser[I, O] = (I) -> IResult[I, O]
+
+// Traits
+pub trait Input {
+  fn input_len(Self) -> Int32
+  fn input_position(Self) -> Int32
+  fn input_is_partial(Self) -> Bool
+  fn input_drop(Self, Int32) -> Self
+  fn input_take(Self, Int32) -> Self
+  fn input_at(Self, Int32) -> Int32
+  fn input_equal(Self, Self) -> Bool
+}
+pub impl Input for BytesView
+pub impl Input for StringView
