@@ -16,11 +16,21 @@ pub fn[I : Input] any_unit() -> (I) -> IResult[I, Int32]
 
 pub fn[I, O] cond(Bool, (I) -> IResult[I, O], O) -> (I) -> IResult[I, O]
 
+pub fn[I, O] count(Int32, (I) -> IResult[I, O]) -> (I) -> IResult[I, Array[O]]
+
 pub fn[I, O, X] delimited((I) -> IResult[I, X], (I) -> IResult[I, O], (I) -> IResult[I, X]) -> (I) -> IResult[I, O]
 
 pub fn[I, O] fail(ErrorKind, Int32, String) -> IResult[I, O]
 
+pub fn[I : Input, O, A] fold_many0((I) -> IResult[I, O], A, (A, O) -> A) -> (I) -> IResult[I, A]
+
+pub fn[I : Input, O, A] fold_many1((I) -> IResult[I, O], A, (A, O) -> A) -> (I) -> IResult[I, A]
+
 pub fn[I, O] ignore((I) -> IResult[I, O]) -> (I) -> IResult[I, Unit]
+
+pub fn[I : Input, O] many0((I) -> IResult[I, O]) -> (I) -> IResult[I, Array[O]]
+
+pub fn[I : Input, O] many1((I) -> IResult[I, O]) -> (I) -> IResult[I, Array[O]]
 
 pub fn[I, A, B] map((I) -> IResult[I, A], (A) -> B) -> (I) -> IResult[I, B]
 
@@ -37,6 +47,10 @@ pub fn[I, A, B] preceded((I) -> IResult[I, A], (I) -> IResult[I, B]) -> (I) -> I
 pub fn[I : Input] rest() -> (I) -> IResult[I, I]
 
 pub fn[I : Input] satisfy((Int32) -> Bool, String) -> (I) -> IResult[I, Int32]
+
+pub fn[I : Input, O, S] separated_list0((I) -> IResult[I, S], (I) -> IResult[I, O]) -> (I) -> IResult[I, Array[O]]
+
+pub fn[I : Input, O, S] separated_list1((I) -> IResult[I, S], (I) -> IResult[I, O]) -> (I) -> IResult[I, Array[O]]
 
 pub fn[I, O] succeed(O, I) -> IResult[I, O]
 
