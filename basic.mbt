@@ -251,7 +251,10 @@ pub fn[I : Input] take_until(until : I) -> Parser[I, I] {
     let needle = Input::input_len(until)
     let n = Input::input_len(input)
     let mut found = -1
-    if needle > 0 && n >= needle {
+    if needle == 0 {
+      // An empty literal matches immediately, consuming nothing.
+      found = 0
+    } else if n >= needle {
       let last = n - needle
       let mut i = 0
       let mut scanning = true
