@@ -66,6 +66,8 @@ pub fn[I : Input] le_u32() -> (I) -> IResult[I, UInt32]
 
 pub fn[I : Input] le_u64() -> (I) -> IResult[I, UInt64]
 
+pub fn[I : Input] length_data((I) -> IResult[I, Int32]) -> (I) -> IResult[I, I]
+
 pub fn[I : Input] length_prefixed() -> (I) -> IResult[I, I]
 
 pub fn[I : Input, O] many0((I) -> IResult[I, O]) -> (I) -> IResult[I, Array[O]]

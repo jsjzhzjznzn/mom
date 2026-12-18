@@ -444,6 +444,48 @@ pub fn[I : Input] length_prefixed() -> Parser[I, I] {
 }
 
 ///|
+/// Read a payload whose length is produced by the `length` parser.
+///
+/// This is the generic form of `length_prefixed`: any length encoding works
+/// (16-bit, 32-bit, big- or little-endian) as long as it yields an `Int`.
+/// Callers usually wrap it with `map` to decode the payload.
+pub fn[I : Input] length_data(length : Parser[I, Int32]) -> Parser[I, I] {
+  fn(input) {
+    match length(input) {
+      Ok(len, after_len) =>
+        if len < 0 {
+          Err(
+            ParseError::new(
+              Length,
+              Input::input_position(input),
+              "negative payload length",
+            ),
+          )
+        } else if Input::input_len(after_len) < len {
+          if Input::input_is_partial(after_len) {
+            Incomplete(len - Input::input_len(after_len))
+          } else {
+            Err(
+              ParseError::new(
+                Length,
+                Input::input_position(after_len),
+                "truncated length-delimited payload",
+              ),
+            )
+          }
+        } else {
+          Ok(
+            Input::input_take(after_len, len),
+            Input::input_drop(after_len, len),
+          )
+        }
+      Err(err) => Err(err)
+      Incomplete(needed) => Incomplete(needed)
+    }
+  }
+}
+
+///|
 /// Read a payload of `n` bytes and discard it. Useful for reserved fields and
 /// padding.
 pub fn[I : Input] skip(n : Int32) -> Parser[I, Unit] {

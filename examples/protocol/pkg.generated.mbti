@@ -1,0 +1,56 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "jsjzhzjznzn/mom/examples/protocol"
+
+import {
+  "jsjzhzjznzn/mom",
+  "moonbitlang/core/debug",
+}
+
+// Values
+pub const MAGIC : String = "MOM1"
+
+pub fn body() -> (BytesView) -> @mom.IResult[BytesView, MessageKind]
+
+pub fn decode_ascii(BytesView) -> String
+
+pub fn encode_ping(UInt32) -> Bytes
+
+pub fn encode_text(UInt32, String) -> Bytes
+
+pub fn frame() -> (BytesView) -> @mom.IResult[BytesView, Message]
+
+pub fn header() -> (BytesView) -> @mom.IResult[BytesView, (Int32, Int32, UInt32)]
+
+pub fn magic() -> (BytesView) -> @mom.IResult[BytesView, Unit]
+
+pub fn message() -> (BytesView) -> @mom.IResult[BytesView, Message]
+
+pub fn metric_body() -> (BytesView) -> @mom.IResult[BytesView, MessageKind]
+
+pub fn raw_view(String) -> BytesView
+
+pub fn text_body() -> (BytesView) -> @mom.IResult[BytesView, MessageKind]
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) struct Message {
+  version : Int32
+  flags : Int32
+  request_id : UInt32
+  kind : MessageKind
+}
+pub impl Show for Message
+
+#derive(Eq, @debug.Debug)
+pub(all) enum MessageKind {
+  Ping
+  Text(String)
+  Metric(Double, String)
+}
+pub impl Show for MessageKind
+
+// Type aliases
+
+// Traits

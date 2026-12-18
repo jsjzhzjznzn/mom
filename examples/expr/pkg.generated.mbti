@@ -1,0 +1,53 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "jsjzhzjznzn/mom/examples/expr"
+
+import {
+  "jsjzhzjznzn/mom",
+  "moonbitlang/core/debug",
+}
+
+// Values
+pub fn evaluate(String) -> Result[Double, String]
+
+pub fn expr() -> (StringView) -> @mom.IResult[StringView, Expr]
+
+pub fn expression() -> (StringView) -> @mom.IResult[StringView, Expr]
+
+pub fn factor() -> (StringView) -> @mom.IResult[StringView, Expr]
+
+pub fn keyword(String) -> (StringView) -> @mom.IResult[StringView, Unit]
+
+pub fn number() -> (StringView) -> @mom.IResult[StringView, Expr]
+
+pub fn parse_digits(String) -> Double
+
+pub fn term() -> (StringView) -> @mom.IResult[StringView, Expr]
+
+pub fn[O] token((StringView) -> @mom.IResult[StringView, O]) -> (StringView) -> @mom.IResult[StringView, O]
+
+pub fn ws() -> (StringView) -> @mom.IResult[StringView, Unit]
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) enum Expr {
+  Num(Double)
+  Neg(Expr)
+  Bin(Op, Expr, Expr)
+}
+pub fn Expr::eval(Self) -> Double
+pub impl Show for Expr
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Op {
+  Add
+  Sub
+  Mul
+  Div
+}
+pub impl Show for Op
+
+// Type aliases
+
+// Traits

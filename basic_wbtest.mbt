@@ -13,7 +13,7 @@ fn bytes_view(literal : String) -> BytesView {
 }
 
 ///|
-fn bytes_view_from_codes(codes : Array[Int]) -> BytesView {
+fn bytes_view_from_codes(codes : Array[Int32]) -> BytesView {
   // Build a byte input straight from integer codes, for control characters.
   let raw : Array[Byte] = []
   for code in codes {
