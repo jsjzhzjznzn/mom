@@ -78,7 +78,7 @@ test "drive reports each need before finishing" {
     b"".exact_view(),
   )
   assert_eq(log.length(), 2)
-  assert_true(log[0].starts_with("need:"))
+  assert_true(log[0].has_prefix("need:"))
   assert_eq(log[1], "done:4")
 }
 
@@ -88,8 +88,8 @@ test "drive fails when a chunk carries the wrong bytes" {
   // The buffer is short and the stream ends, so the failure is reported once
   // the stream is declared complete.
   assert_eq(log.length(), 2)
-  assert_true(log[0].starts_with("need:"))
-  assert_true(log[1].starts_with("failed:"))
+  assert_true(log[0].has_prefix("need:"))
+  assert_true(log[1].has_prefix("failed:"))
 }
 
 ///|
