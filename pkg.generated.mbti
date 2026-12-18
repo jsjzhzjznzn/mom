@@ -8,11 +8,17 @@ import {
 // Values
 pub fn[I : Input] any_unit() -> (I) -> IResult[I, Int32]
 
+pub fn[I, O, X] delimited((I) -> IResult[I, X], (I) -> IResult[I, O], (I) -> IResult[I, X]) -> (I) -> IResult[I, O]
+
 pub fn[I, O] fail(ErrorKind, Int32, String) -> IResult[I, O]
 
 pub fn[I, O] ignore((I) -> IResult[I, O]) -> (I) -> IResult[I, Unit]
 
 pub fn[I : Input] one_of(Array[Int32], String) -> (I) -> IResult[I, Int32]
+
+pub fn[I, A, B] pair((I) -> IResult[I, A], (I) -> IResult[I, B]) -> (I) -> IResult[I, (A, B)]
+
+pub fn[I, A, B] preceded((I) -> IResult[I, A], (I) -> IResult[I, B]) -> (I) -> IResult[I, B]
 
 pub fn[I : Input] rest() -> (I) -> IResult[I, I]
 
@@ -31,6 +37,12 @@ pub fn[I : Input] take_until(I) -> (I) -> IResult[I, I]
 pub fn[I : Input] take_while((Int32) -> Bool) -> (I) -> IResult[I, I]
 
 pub fn[I : Input] take_while1((Int32) -> Bool, String) -> (I) -> IResult[I, I]
+
+pub fn[I, A, B] terminated((I) -> IResult[I, A], (I) -> IResult[I, B]) -> (I) -> IResult[I, A]
+
+pub fn[I, A, B, C] tuple3((I) -> IResult[I, A], (I) -> IResult[I, B], (I) -> IResult[I, C]) -> (I) -> IResult[I, (A, B, C)]
+
+pub fn[I, A, B, C, D] tuple4((I) -> IResult[I, A], (I) -> IResult[I, B], (I) -> IResult[I, C], (I) -> IResult[I, D]) -> (I) -> IResult[I, (A, B, C, D)]
 
 pub fn[I : Input] unit(Int32, String) -> (I) -> IResult[I, Int32]
 
