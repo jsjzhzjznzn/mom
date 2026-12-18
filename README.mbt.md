@@ -55,7 +55,7 @@ slice offsets and error positions consistent across both input types, and lets
 
 ## Combinators
 
-### Atomic `mom/basic`
+### Atomic recognisers — `basic.mbt`
 
 | Combinator | Description |
 | --- | --- |
@@ -68,7 +68,7 @@ slice offsets and error positions consistent across both input types, and lets
 | `take_until(literal)` | Consume up to (not including) a literal. |
 | `ignore(p)` | Run `p` and discard its output. |
 
-### Sequencing `mom/sequence`
+### Sequencing — `sequence.mbt`
 
 | Combinator | Description |
 | --- | --- |
@@ -76,7 +76,7 @@ slice offsets and error positions consistent across both input types, and lets
 | `delimited(open, inner, close)` | Keep only the inner value of a bracketed construct. |
 | `preceded(left, right)`, `terminated(left, right)` | Keep one side of a pair. |
 
-### Branching `mom/branch`
+### Branching — `branch.mbt`
 
 | Combinator | Description |
 | --- | --- |
@@ -90,7 +90,7 @@ slice offsets and error positions consistent across both input types, and lets
 result from a branch stops the search instead of falling through: the missing
 input might still decide that branch.
 
-### Repetition `mom/repeat`
+### Repetition — `repeat.mbt`
 
 | Combinator | Description |
 | --- | --- |
@@ -103,7 +103,7 @@ Every repetition checks that the inner parser actually consumed input; a
 zero-width success stops the loop, so `many0(take(0))` terminates instead of
 spinning forever.
 
-### Binary data `mom/binary`
+### Binary data — `binary.mbt`
 
 Fixed-width readers for `BytesView` (generic over any `Input`):
 
@@ -120,7 +120,7 @@ Multi-byte readers accumulate in `UInt64`, so wide values never depend on
 intermediate signed arithmetic, and `f32` decoding unpacks sign, exponent and
 mantissa explicitly — subnormals, infinities and NaN included.
 
-### Incremental parsing `mom/stream`
+### Incremental parsing — `stream.mbt`
 
 Streaming parsers are written as `Parser[PartialView[I], O]`; because
 `PartialView[I]` implements `Input`, every combinator above accepts them
