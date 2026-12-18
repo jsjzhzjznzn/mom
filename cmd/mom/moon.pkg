@@ -1,0 +1,8 @@
+import {
+  "jsjzhzjznzn/mom" @lib,
+  "jsjzhzjznzn/mom/examples/expr",
+  "jsjzhzjznzn/mom/examples/protocol",
+  "moonbitlang/core/env",
+}
+
+pkgtype(kind: "executable")
