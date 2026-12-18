@@ -181,3 +181,39 @@ test "alt style choice over tagged literals keeps positions right" {
     _ => abort("expected an error")
   }
 }
+
+///|
+test "satisfy reports its description on empty non-partial input" {
+  let p : Parser[BytesView, Int32] = satisfy(
+    fn(_c) { true },
+    "expected anything",
+  )
+  match p(raw_view([])) {
+    Err(err) => {
+      assert_eq(err.kind, Satisfy)
+      assert_true(err.message.contains("expected anything"))
+    }
+    _ => abort("expected an error")
+  }
+}
+
+///|
+test "one_of reports its description on empty non-partial input" {
+  let p : Parser[BytesView, Int32] = one_of([0x61], "a only")
+  match p(raw_view([])) {
+    Err(err) => {
+      assert_eq(err.kind, OneOf)
+      assert_true(err.message.contains("a only"))
+    }
+    _ => abort("expected an error")
+  }
+}
+
+///|
+test "StringView buffers concatenate" {
+  let first = "ab".exact_view()
+  let second = "cd".exact_view()
+  let combined = Input::input_concat(first, second)
+  assert_eq(Input::input_len(combined), 4)
+  assert_eq(combined.to_owned(), "abcd")
+}
