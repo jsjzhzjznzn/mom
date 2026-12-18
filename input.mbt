@@ -31,6 +31,9 @@ pub trait Input {
   /// Compare the whole of `self` against `other`. Used by `tag` to match a
   /// literal without copying.
   fn input_equal(Self, Self) -> Bool
+  /// Concatenate two inputs into one. This copies and is only used when a
+  /// streaming buffer has to grow.
+  fn input_concat(Self, Self) -> Self
 }
 
 ///|
@@ -72,6 +75,14 @@ pub impl Input for BytesView with fn input_equal(
 }
 
 ///|
+pub impl Input for BytesView with fn input_concat(
+  self : BytesView,
+  other : BytesView,
+) -> BytesView {
+  Bytes::add(self.to_owned(), other.to_owned()).exact_view()
+}
+
+///|
 pub impl Input for StringView with fn input_len(self : StringView) -> Int32 {
   // Count UTF-16 code units so that unit indices line up with `input_at`.
   self.code_units().length()
@@ -108,4 +119,12 @@ pub impl Input for StringView with fn input_equal(
   other : StringView,
 ) -> Bool {
   self.equal(other)
+}
+
+///|
+pub impl Input for StringView with fn input_concat(
+  self : StringView,
+  other : StringView,
+) -> StringView {
+  StringView::add(self, other)
 }

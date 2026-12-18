@@ -9,13 +9,13 @@
 
 ///|
 /// Read a unit as a 64-bit value, for accumulating multi-byte integers.
-fn unit_u64(input : BytesView, i : Int32) -> UInt64 {
+fn[I : Input] unit_u64(input : I, i : Int32) -> UInt64 {
   Input::input_at(input, i).to_uint64()
 }
 
 ///|
 /// Read a single byte as an unsigned integer.
-pub fn u8() -> Parser[BytesView, Int32] {
+pub fn[I : Input] u8() -> Parser[I, Int32] {
   fn(input) {
     if Input::input_len(input) < 1 {
       if Input::input_is_partial(input) {
@@ -37,7 +37,7 @@ pub fn u8() -> Parser[BytesView, Int32] {
 
 ///|
 /// Read a big-endian unsigned 16-bit integer.
-pub fn be_u16() -> Parser[BytesView, Int32] {
+pub fn[I : Input] be_u16() -> Parser[I, Int32] {
   fn(input) {
     if Input::input_len(input) < 2 {
       if Input::input_is_partial(input) {
@@ -65,7 +65,7 @@ pub fn be_u16() -> Parser[BytesView, Int32] {
 
 ///|
 /// Read a little-endian unsigned 16-bit integer.
-pub fn le_u16() -> Parser[BytesView, Int32] {
+pub fn[I : Input] le_u16() -> Parser[I, Int32] {
   fn(input) {
     if Input::input_len(input) < 2 {
       if Input::input_is_partial(input) {
@@ -93,7 +93,7 @@ pub fn le_u16() -> Parser[BytesView, Int32] {
 
 ///|
 /// Read a big-endian unsigned 24-bit integer.
-pub fn be_u24() -> Parser[BytesView, Int32] {
+pub fn[I : Input] be_u24() -> Parser[I, Int32] {
   fn(input) {
     if Input::input_len(input) < 3 {
       if Input::input_is_partial(input) {
@@ -121,7 +121,7 @@ pub fn be_u24() -> Parser[BytesView, Int32] {
 
 ///|
 /// Read a little-endian unsigned 24-bit integer.
-pub fn le_u24() -> Parser[BytesView, Int32] {
+pub fn[I : Input] le_u24() -> Parser[I, Int32] {
   fn(input) {
     if Input::input_len(input) < 3 {
       if Input::input_is_partial(input) {
@@ -150,7 +150,7 @@ pub fn le_u24() -> Parser[BytesView, Int32] {
 ///|
 /// Read a big-endian unsigned 32-bit integer, returned as `UInt` so values
 /// above `2^31 - 1` stay representable.
-pub fn be_u32() -> Parser[BytesView, UInt32] {
+pub fn[I : Input] be_u32() -> Parser[I, UInt32] {
   fn(input) {
     if Input::input_len(input) < 4 {
       if Input::input_is_partial(input) {
@@ -178,7 +178,7 @@ pub fn be_u32() -> Parser[BytesView, UInt32] {
 
 ///|
 /// Read a little-endian unsigned 32-bit integer.
-pub fn le_u32() -> Parser[BytesView, UInt32] {
+pub fn[I : Input] le_u32() -> Parser[I, UInt32] {
   fn(input) {
     if Input::input_len(input) < 4 {
       if Input::input_is_partial(input) {
@@ -206,7 +206,7 @@ pub fn le_u32() -> Parser[BytesView, UInt32] {
 
 ///|
 /// Read a big-endian unsigned 64-bit integer.
-pub fn be_u64() -> Parser[BytesView, UInt64] {
+pub fn[I : Input] be_u64() -> Parser[I, UInt64] {
   fn(input) {
     if Input::input_len(input) < 8 {
       if Input::input_is_partial(input) {
@@ -234,7 +234,7 @@ pub fn be_u64() -> Parser[BytesView, UInt64] {
 
 ///|
 /// Read a little-endian unsigned 64-bit integer.
-pub fn le_u64() -> Parser[BytesView, UInt64] {
+pub fn[I : Input] le_u64() -> Parser[I, UInt64] {
   fn(input) {
     if Input::input_len(input) < 8 {
       if Input::input_is_partial(input) {
@@ -262,61 +262,61 @@ pub fn le_u64() -> Parser[BytesView, UInt64] {
 
 ///|
 /// Read a big-endian signed 16-bit integer.
-pub fn be_i16() -> Parser[BytesView, Int32] {
+pub fn[I : Input] be_i16() -> Parser[I, Int32] {
   map(be_u16(), fn(raw) { sign_extend16(raw) })
 }
 
 ///|
 /// Read a little-endian signed 16-bit integer.
-pub fn le_i16() -> Parser[BytesView, Int32] {
+pub fn[I : Input] le_i16() -> Parser[I, Int32] {
   map(le_u16(), fn(raw) { sign_extend16(raw) })
 }
 
 ///|
 /// Read a big-endian signed 24-bit integer.
-pub fn be_i24() -> Parser[BytesView, Int32] {
+pub fn[I : Input] be_i24() -> Parser[I, Int32] {
   map(be_u24(), fn(raw) { if raw >= 8388608 { raw - 16777216 } else { raw } })
 }
 
 ///|
 /// Read a big-endian signed 32-bit integer.
-pub fn be_i32() -> Parser[BytesView, Int32] {
+pub fn[I : Input] be_i32() -> Parser[I, Int32] {
   map(be_u32(), fn(raw) { raw.reinterpret_as_int() })
 }
 
 ///|
 /// Read a little-endian signed 32-bit integer.
-pub fn le_i32() -> Parser[BytesView, Int32] {
+pub fn[I : Input] le_i32() -> Parser[I, Int32] {
   map(le_u32(), fn(raw) { raw.reinterpret_as_int() })
 }
 
 ///|
 /// Read a big-endian signed 64-bit integer.
-pub fn be_i64() -> Parser[BytesView, Int64] {
+pub fn[I : Input] be_i64() -> Parser[I, Int64] {
   map(be_u64(), fn(raw) { raw.reinterpret_as_int64() })
 }
 
 ///|
 /// Read a little-endian 32-bit IEEE-754 float, widened to `Double`.
-pub fn be_f32() -> Parser[BytesView, Double] {
+pub fn[I : Input] be_f32() -> Parser[I, Double] {
   map(be_u32(), fn(raw) { f32_bits_to_double(raw) })
 }
 
 ///|
 /// Read a little-endian 32-bit IEEE-754 float, widened to `Double`.
-pub fn le_f32() -> Parser[BytesView, Double] {
+pub fn[I : Input] le_f32() -> Parser[I, Double] {
   map(le_u32(), fn(raw) { f32_bits_to_double(raw) })
 }
 
 ///|
 /// Read a big-endian 64-bit IEEE-754 double.
-pub fn be_f64() -> Parser[BytesView, Double] {
+pub fn[I : Input] be_f64() -> Parser[I, Double] {
   map(be_u64(), fn(raw) { raw.reinterpret_as_double() })
 }
 
 ///|
 /// Read a little-endian 64-bit IEEE-754 double.
-pub fn le_f64() -> Parser[BytesView, Double] {
+pub fn[I : Input] le_f64() -> Parser[I, Double] {
   map(le_u64(), fn(raw) { raw.reinterpret_as_double() })
 }
 
@@ -405,7 +405,7 @@ fn pow2(n : Int32) -> Double {
 /// The length is validated before slicing, so a truncated blob reports
 /// `Length` (or `Incomplete` in partial mode) instead of returning a short
 /// slice.
-pub fn length_prefixed() -> Parser[BytesView, BytesView] {
+pub fn[I : Input] length_prefixed() -> Parser[I, I] {
   fn(input) {
     match le_u32()(input) {
       Ok(raw_len, after_len) => {
@@ -446,7 +446,7 @@ pub fn length_prefixed() -> Parser[BytesView, BytesView] {
 ///|
 /// Read a payload of `n` bytes and discard it. Useful for reserved fields and
 /// padding.
-pub fn skip(n : Int32) -> Parser[BytesView, Unit] {
+pub fn[I : Input] skip(n : Int32) -> Parser[I, Unit] {
   fn(input) {
     if Input::input_len(input) < n {
       if Input::input_is_partial(input) {
@@ -468,7 +468,7 @@ pub fn skip(n : Int32) -> Parser[BytesView, Unit] {
 
 ///|
 /// Succeed only when the input is exhausted.
-pub fn eof() -> Parser[BytesView, Unit] {
+pub fn[I : Input] eof() -> Parser[I, Unit] {
   fn(input) {
     if Input::input_len(input) == 0 {
       Ok((), input)
