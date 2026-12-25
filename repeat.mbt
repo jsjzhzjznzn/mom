@@ -260,3 +260,69 @@ pub fn[I : Input, O, A] fold_many1(
     }
   }
 }
+
+///|
+/// Apply `inner` between `min` and `max` times, inclusive.
+///
+/// Fewer than `min` matches fails with a `Count` error at the position of the
+/// first failure; a zero-width success or a recoverable failure after `min`
+/// stops the loop cleanly. `Incomplete` is always propagated.
+pub fn[I : Input, O] many_m_n(
+  min : Int32,
+  max : Int32,
+  inner : Parser[I, O],
+) -> Parser[I, Array[O]] {
+  fn(input) {
+    if min < 0 || max < min {
+      Err(
+        ParseError::new(
+          Count,
+          Input::input_position(input),
+          "invalid repetition bounds",
+        ),
+      )
+    } else {
+      let acc : Array[O] = []
+      let mut current = input
+      let mut i = 0
+      let mut stopped = false
+      while i < max && !stopped {
+        match inner(current) {
+          Ok(out, rest) => {
+            acc.push(out)
+            i = i + 1
+            let zero_width = Input::input_len(rest) == Input::input_len(current)
+            current = rest
+            if zero_width {
+              stopped = true
+            }
+          }
+          Err(err) =>
+            if i < min {
+              return Err(
+                ParseError::new(
+                  Count,
+                  err.position,
+                  "expected at least " + min.to_string() + " matches",
+                ),
+              )
+            } else {
+              stopped = true
+            }
+          Incomplete(needed) => return Incomplete(needed)
+        }
+      }
+      if i < min {
+        Err(
+          ParseError::new(
+            Count,
+            Input::input_position(input),
+            "expected at least " + min.to_string() + " matches",
+          ),
+        )
+      } else {
+        Ok(acc, current)
+      }
+    }
+  }
+}
