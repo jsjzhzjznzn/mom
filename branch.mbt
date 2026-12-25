@@ -163,3 +163,118 @@ pub fn[I : Input, O] nothing(
     Err(ParseError::new(kind, Input::input_position(input), description))
   }
 }
+
+///|
+/// Run `inner` without consuming any input, returning its output.
+///
+/// `Incomplete` is propagated: on a growing stream a lookahead cannot decide
+/// until the missing units arrive.
+pub fn[I, O] peek(inner : Parser[I, O]) -> Parser[I, O] {
+  fn(input) {
+    match inner(input) {
+      Ok(out, _rest) => Ok(out, input)
+      Err(err) => Err(err)
+      Incomplete(needed) => Incomplete(needed)
+    }
+  }
+}
+
+///|
+/// Succeed with `()` only when `inner` fails recoverably, leaving the input
+/// untouched. An `Incomplete` result is propagated rather than treated as a
+/// failure, so a growing stream cannot pass a negative lookahead too early.
+pub fn[I : Input, O] not(
+  inner : Parser[I, O],
+  description : String,
+) -> Parser[I, Unit] {
+  fn(input) {
+    match inner(input) {
+      Ok(_, _) =>
+        Err(
+          ParseError::new(
+            Custom("not"),
+            Input::input_position(input),
+            description,
+          ),
+        )
+      Err(_) => Ok((), input)
+      Incomplete(needed) => Incomplete(needed)
+    }
+  }
+}
+
+///|
+/// Run `inner` and return the slice of input it consumed, discarding its
+/// output. Useful when a structure is validated by a parser but needed as raw
+/// text or bytes.
+pub fn[I : Input, O] recognize(inner : Parser[I, O]) -> Parser[I, I] {
+  fn(input) {
+    match inner(input) {
+      Ok(_, rest) => {
+        let consumed = Input::input_len(input) - Input::input_len(rest)
+        Ok(Input::input_take(input, consumed), rest)
+      }
+      Err(err) => Err(err)
+      Incomplete(needed) => Incomplete(needed)
+    }
+  }
+}
+
+///|
+/// Run `inner`, discard its output and produce the fixed value `output`.
+pub fn[I, A, B] value(output : B, inner : Parser[I, A]) -> Parser[I, B] {
+  fn(input) {
+    match inner(input) {
+      Ok(_, rest) => Ok(output, rest)
+      Err(err) => Err(err)
+      Incomplete(needed) => Incomplete(needed)
+    }
+  }
+}
+
+///|
+/// Transform `inner`'s output with a fallible function `f`.
+///
+/// A `Result::Err` message becomes a `Custom("map_res")` parse error at the
+/// position where `inner` started, without touching the remaining input.
+pub fn[I : Input, A, B] map_res(
+  inner : Parser[I, A],
+  f : (A) -> Result[B, String],
+) -> Parser[I, B] {
+  fn(input) {
+    match inner(input) {
+      Ok(out, rest) =>
+        match f(out) {
+          Result::Ok(value) => Ok(value, rest)
+          Result::Err(message) =>
+            Err(
+              ParseError::new(
+                Custom("map_res"),
+                Input::input_position(input),
+                message,
+              ),
+            )
+        }
+      Err(err) => Err(err)
+      Incomplete(needed) => Incomplete(needed)
+    }
+  }
+}
+
+///|
+/// Choose the next parser based on `inner`'s output (monadic binding).
+///
+/// Unlike `map`, the parser returned by `f` runs on the input left by `inner`,
+/// so later grammar choices can depend on earlier parsed values.
+pub fn[I, A, B] flat_map(
+  inner : Parser[I, A],
+  f : (A) -> Parser[I, B],
+) -> Parser[I, B] {
+  fn(input) {
+    match inner(input) {
+      Ok(out, rest) => f(out)(rest)
+      Err(err) => Err(err)
+      Incomplete(needed) => Incomplete(needed)
+    }
+  }
+}
