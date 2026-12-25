@@ -15,7 +15,12 @@ summarises the conventions that keep the codebase consistent.
 | `repeat.mbt` | repetition (`many0`, `separated_list0`, `fold_many0`, ...) |
 | `binary.mbt` | endian-aware integer and float readers, `eof` |
 | `stream.mbt` | `PartialView`, `StreamParser`, `run_stream` |
-| `examples/` | binary protocol and expression grammar demos |
+| `examples/` | binary protocol, expression grammar, INI config and README snippet demos |
+| `cmd/mom/` | runnable command-line demo |
+| `README.md` | Chinese usage guide; `README.mbt.md` is the English literate doc |
+| `LICENSE` | MIT license with nom attribution |
+| `plan.md` | project proposal and development direction |
+| `.github/workflows/stable_check.yml` | CI checks across Linux, macOS and Windows |
 
 Each source file has a matching `*_wbtest.mbt` with whitebox tests.
 

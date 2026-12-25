@@ -81,20 +81,24 @@ slice offsets and error positions consistent across both input types, and lets
 | Combinator | Description |
 | --- | --- |
 | `alt(p1, p2)`, `alt3`, `alt_choice(array)` | Ordered choice with backtracking. |
-| `map(p, f)` | Transform the output, possibly changing its type. |
+| `map(p, f)`, `map_res(p, f)` | Transform the output, possibly changing its type or failing. |
+| `flat_map(p, f)` | Choose the next parser from the first parser's output. |
 | `verify(p, pred)` | Reject an output that fails a predicate. |
 | `opt(p)`, `cond(bool, p, default)` | Optional and conditionally enabled parsers. |
+| `peek(p)`, `not(p, msg)` | Positive and negative lookahead without consuming input. |
+| `recognize(p)`, `value(v, p)` | Return the consumed slice or a fixed value. |
 | `to_std_result(p)`, `nothing(kind, msg)` | Bridge to `Result` and to explicit failure. |
 
 `alt` retries each branch against the *original* input, and an `Incomplete`
 result from a branch stops the search instead of falling through: the missing
-input might still decide that branch.
+input might still decide that branch. `peek` and `not` likewise propagate
+`Incomplete` so a growing stream cannot pass a lookahead too early.
 
 ### Repetition — `repeat.mbt`
 
 | Combinator | Description |
 | --- | --- |
-| `many0(p)`, `many1(p)` | Zero-or-more and one-or-more repetition. |
+| `many0(p)`, `many1(p)`, `many_m_n(min, max, p)` | Zero-or-more, one-or-more and bounded repetition. |
 | `count(n, p)` | Exactly `n` matches. |
 | `separated_list0(sep, p)`, `separated_list1(sep, p)` | Delimited lists. |
 | `fold_many0(p, init, f)`, `fold_many1(p, init, f)` | Accumulate while matching. |
@@ -174,17 +178,24 @@ the documentation cannot drift from the API.
   build wire bytes instead of hand-written hex.
 * `examples/expr` — an arithmetic expression language with precedence,
   parentheses, unary minus and decimals, parsed over `StringView` and evaluated.
+* `examples/config` — an INI-style configuration format with sections,
+  comments, typed values, absolute error offsets and incremental line parsing.
+* `cmd/mom` — a runnable demo (`moon run cmd/mom`, or
+  `moon run cmd/mom -- "1 + 2 * 3"` to evaluate an expression).
+
+For a Chinese-language usage guide, see [README.md](README.md).
 
 ## Build and test
 
 ```bash
-moon check --deny-warn
 moon fmt
+moon check --deny-warn
 moon test --target all
+moon info
 ```
 
 The library is backend-agnostic: the test suite runs on `wasm`, `wasm-gc`, `js`
-and `native`.
+and `native`. CI additionally runs every target in `--release` mode.
 
 ## License
 
