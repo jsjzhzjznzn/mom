@@ -297,7 +297,7 @@ pub fn[I : Input] be_i64() -> Parser[I, Int64] {
 }
 
 ///|
-/// Read a little-endian 32-bit IEEE-754 float, widened to `Double`.
+/// Read a big-endian 32-bit IEEE-754 float, widened to `Double`.
 pub fn[I : Input] be_f32() -> Parser[I, Double] {
   map(be_u32(), fn(raw) { f32_bits_to_double(raw) })
 }
