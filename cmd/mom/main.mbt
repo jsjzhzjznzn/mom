@@ -5,8 +5,8 @@
 //   moon run cmd/mom -- "1 + 2 * 3"
 //   moon run cmd/mom
 //
-// With an argument it evaluates the expression; without one it decodes a
-// built-in protocol frame and prints both results.
+// With an argument it evaluates the expression; without one it runs the
+// expression, binary protocol and configuration demos.
 
 ///|
 fn main {
@@ -21,6 +21,7 @@ fn main {
   } else {
     demo_expression()
     demo_protocol()
+    demo_config()
   }
 }
 
@@ -82,5 +83,21 @@ fn demo_protocol() -> Unit {
     @lib.Err(err) => println("  short  frame -> " + Show::to_string(err))
     @lib.Incomplete(needed) =>
       println("  short frame needs " + needed.to_string())
+  }
+}
+
+///|
+/// Parse a small INI-style document delivered in chunks.
+fn demo_config() -> Unit {
+  println("== config file ==")
+  let source = "; demo settings\n[server]\nport = 8080\nname = \"mom\"\n"
+  match @config.stream_parse([source]) {
+    Result::Ok(cfg) =>
+      match cfg.get("server", "port") {
+        Some(@config.ConfigValue::Int(port)) =>
+          println("  port = " + port.to_string())
+        _ => println("  port missing")
+      }
+    Result::Err(err) => println("  config -> " + Show::to_string(err))
   }
 }

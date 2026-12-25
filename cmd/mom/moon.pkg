@@ -1,5 +1,6 @@
 import {
   "jsjzhzjznzn/mom" @lib,
+  "jsjzhzjznzn/mom/examples/config",
   "jsjzhzjznzn/mom/examples/expr",
   "jsjzhzjznzn/mom/examples/protocol",
   "moonbitlang/core/env",

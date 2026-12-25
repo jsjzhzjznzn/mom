@@ -1,0 +1,42 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "jsjzhzjznzn/mom/examples/config"
+
+import {
+  "jsjzhzjznzn/mom",
+  "moonbitlang/core/debug",
+}
+
+// Values
+pub fn config() -> (@mom.PartialView[StringView]) -> @mom.IResult[@mom.PartialView[StringView], Config]
+
+pub fn parse(String) -> Result[Config, @mom.ParseError]
+
+pub fn stream_parse(Array[String]) -> Result[Config, @mom.ParseError]
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub struct Config {
+  entries : Array[Entry]
+}
+pub fn Config::get(Self, String, String) -> ConfigValue?
+
+#derive(Eq, @debug.Debug)
+pub(all) enum ConfigValue {
+  Text(String)
+  Int(Int32)
+  Float(Double)
+  Bool(Bool)
+}
+
+#derive(Eq, @debug.Debug)
+pub struct Entry {
+  section : String
+  key : String
+  value : ConfigValue
+}
+
+// Type aliases
+
+// Traits
