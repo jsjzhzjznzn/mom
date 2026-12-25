@@ -51,6 +51,23 @@ test "count propagates incompleteness" {
 }
 
 ///|
+test "count propagates Incomplete(0) as an unknown amount still needed" {
+  // A zero `needed` means "unknown", not "nothing missing": count must not
+  // mistake it for a completed repetition.
+  let p : Parser[PartialView[BytesView], Array[Int32]] = count(3, fn(input) {
+    if Input::input_len(input) > 0 {
+      Incomplete(0)
+    } else {
+      Ok(1, input)
+    }
+  })
+  match p(growing([0x61])) {
+    Incomplete(needed) => assert_eq(needed, 0)
+    _ => abort("expected an incomplete result")
+  }
+}
+
+///|
 test "many1 stops on a zero-width inner parser" {
   // `take(0)` always succeeds without consuming; the loop must stop after the
   // first application instead of spinning.

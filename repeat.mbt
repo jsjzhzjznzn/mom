@@ -76,7 +76,7 @@ pub fn[I, O] count(n : Int32, inner : Parser[I, O]) -> Parser[I, Array[O]] {
     let mut current = input
     let mut i = 0
     let mut failure : ParseError? = None
-    let mut incomplete = 0
+    let mut incomplete : Int32? = None
     let mut stopped = false
     while i < n && !stopped {
       match inner(current) {
@@ -90,18 +90,19 @@ pub fn[I, O] count(n : Int32, inner : Parser[I, O]) -> Parser[I, Array[O]] {
           stopped = true
         }
         Incomplete(needed) => {
-          incomplete = needed
+          // `needed == 0` means "an unknown amount more": still incomplete.
+          incomplete = Some(needed)
           stopped = true
         }
       }
     }
-    if incomplete > 0 {
-      Incomplete(incomplete)
-    } else {
-      match failure {
-        Some(err) => Err(err)
-        None => Ok(acc, current)
-      }
+    match incomplete {
+      Some(needed) => Incomplete(needed)
+      None =>
+        match failure {
+          Some(err) => Err(err)
+          None => Ok(acc, current)
+        }
     }
   }
 }
