@@ -3,4 +3,5 @@ _build/
 target/
 .mooncakes/
 .moonagent/
+.workbuddy/
 *.mbti.tmp
