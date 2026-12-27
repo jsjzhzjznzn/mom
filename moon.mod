@@ -2,7 +2,7 @@
 // mom (moonbit-nom) is a port of the nom parser combinator library to MoonBit.
 name = "jsjzhzjznzn/mom"
 
-version = "0.1.0"
+version = "0.1.1"
 
 readme = "README.mbt.md"
 

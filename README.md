@@ -12,7 +12,13 @@
 
 ## 安装与引入
 
-在 MoonBit 项目的 `moon.pkg` 中声明依赖：
+模块已发布至 [mooncakes.io](https://mooncakes.io/docs/jsjzhzjznzn/mom)，在项目中拉取依赖：
+
+```bash
+moon add jsjzhzjznzn/mom
+```
+
+并在 `moon.pkg` 中声明导入：
 
 ```json
 import {
@@ -20,7 +26,7 @@ import {
 }
 ```
 
-库模块入口为 `jsjzhzjznzn/mom`，目前版本 `0.1.0`，无第三方依赖。
+库模块入口为 `jsjzhzjznzn/mom`，当前版本 `0.1.1`，无第三方依赖；代码中使用 `@mom.*` 调用解析器与组合子。
 
 ## 快速上手
 
@@ -140,18 +146,19 @@ moon run cmd/mom -- "1 + 2 * 3"
 | `README.mbt.md` | 英文版文档（MoonBit 可编译代码块） |
 | `plan.md` | 项目申报书与设计方向 |
 | `LICENSE` | MIT 许可证及 nom 归属说明 |
-| `.github/workflows/stable_check.yml` | CI：格式、检查与全目标测试 |
+| `.github/workflows/stable_check.yml` | CI：格式、检查、构建与全目标测试 |
 
 ## 构建与测试
 
 ```bash
 moon fmt               # 统一格式
 moon check --deny-warn # 零警告检查
+moon build --target all # 全后端构建
 moon test --target all # 全后端测试（wasm / wasm-gc / js / native）
 moon info              # 刷新 pkg.generated.mbti 接口
 ```
 
-CI 在 Linux、macOS、Windows 上执行 `moon check --deny-warn`、格式一致性检查，以及 debug / release 两种模式下的 `moon test --target all`。
+CI 在 Linux、macOS、Windows 上安装最新 MoonBit 工具链，执行 `moon check --deny-warn`、格式一致性检查、`moon build --target all`，以及 debug / release 两种模式下的 `moon test --target all`。
 
 ## 许可证
 

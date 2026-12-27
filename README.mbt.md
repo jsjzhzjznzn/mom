@@ -185,17 +185,30 @@ the documentation cannot drift from the API.
 
 For a Chinese-language usage guide, see [README.md](README.md).
 
+## Install
+
+Published on [mooncakes.io](https://mooncakes.io/docs/jsjzhzjznzn/mom) as
+`jsjzhzjznzn/mom@0.1.1`:
+
+```bash
+moon add jsjzhzjznzn/mom
+```
+
+Then import `"jsjzhzjznzn/mom"` in `moon.pkg` and use `@mom.*`.
+
 ## Build and test
 
 ```bash
 moon fmt
 moon check --deny-warn
+moon build --target all
 moon test --target all
 moon info
 ```
 
-The library is backend-agnostic: the test suite runs on `wasm`, `wasm-gc`, `js`
-and `native`. CI additionally runs every target in `--release` mode.
+The library is backend-agnostic: the build and test suite run on `wasm`,
+`wasm-gc`, `js` and `native`. CI additionally runs every target in `--release`
+mode.
 
 ## License
 
